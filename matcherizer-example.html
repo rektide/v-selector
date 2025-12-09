@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V-Matcherizer-Listener Example</title>
+    <script type="module">
+        import { VSelector } from './dist/v-selector.js';
+        import { VMatcherizerListener } from './dist/v-matcherizer-listener.js';
+        import { VMatch } from './dist/v-match.js';
+        
+        console.log('Components loaded:', {
+            VSelector: typeof VSelector,
+            VMatcherizerListener: typeof VMatcherizerListener,
+            VMatch: typeof VMatch
+        });
+        
+        async function runExample() {
+            // Create a container with v-selector and v-matcherizer-listener
+            const container = document.createElement('div');
+            container.id = 'example-container';
+            container.style.padding = '20px';
+            container.style.border = '2px solid #333';
+            container.style.margin = '20px';
+            document.body.appendChild(container);
+            
+            // Create title
+            const title = document.createElement('h2');
+            title.textContent = 'V-Matcherizer-Listener Example';
+            container.appendChild(title);
+            
+            // Create v-selector to watch for .item elements
+            const vSelector = document.createElement('v-selector');
+            vSelector.setAttribute('selector', '.item');
+            vSelector.setAttribute('search-from', 'root');
+            container.appendChild(vSelector);
+            
+            // Create v-matcherizer-listener to handle match events
+            const listener = document.createElement('v-matcherizer-listener');
+            container.appendChild(listener);
+            
+            // Create a section to show matches
+            const matchesSection = document.createElement('div');
+            matchesSection.id = 'matches-section';
+            matchesSection.innerHTML = '<h3>Matches Created:</h3>';
+            container.appendChild(matchesSection);
+            
+            // Create some initial items
+            const itemsContainer = document.createElement('div');
+            itemsContainer.id = 'items-container';
+            itemsContainer.style.padding = '10px';
+            itemsContainer.style.border = '1px dashed #999';
+            itemsContainer.style.margin = '10px 0';
+            container.appendChild(itemsContainer);
+            
+            const itemsTitle = document.createElement('h4');
+            itemsTitle.textContent = 'Items (will trigger matches):';
+            itemsContainer.appendChild(itemsTitle);
+            
+            // Add initial items
+            for (let i = 1; i <= 3; i++) {
+                const item = document.createElement('div');
+                item.className = 'item';
+                item.id = `item-${i}`;
+                item.textContent = `Item ${i}`;
+                item.style.padding = '5px';
+                item.style.margin = '5px';
+                item.style.backgroundColor = '#f0f0f0';
+                itemsContainer.appendChild(item);
+                
+                // Add a button to remove this item
+                const removeBtn = document.createElement('button');
+                removeBtn.textContent = 'Remove';
+                removeBtn.style.marginLeft = '10px';
+                removeBtn.onclick = () => {
+                    item.remove();
+                    updateMatchesDisplay();
+                };
+                item.appendChild(removeBtn);
+            }
+            
+            // Add button to add more items
+            const addButton = document.createElement('button');
+            addButton.textContent = 'Add New Item';
+            addButton.style.margin = '10px 0';
+            addButton.onclick = () => {
+                const itemCount = itemsContainer.querySelectorAll('.item').length + 1;
+                const newItem = document.createElement('div');
+                newItem.className = 'item';
+                newItem.id = `item-${itemCount}`;
+                newItem.textContent = `New Item ${itemCount}`;
+                newItem.style.padding = '5px';
+                newItem.style.margin = '5px';
+                newItem.style.backgroundColor = '#e0ffe0';
+                itemsContainer.appendChild(newItem);
+                
+                // Add remove button
+                const removeBtn = document.createElement('button');
+                removeBtn.textContent = 'Remove';
+                removeBtn.style.marginLeft = '10px';
+                removeBtn.onclick = () => {
+                    newItem.remove();
+                    updateMatchesDisplay();
+                };
+                newItem.appendChild(removeBtn);
+                
+                updateMatchesDisplay();
+            };
+            container.appendChild(addButton);
+            
+            // Function to update matches display
+            function updateMatchesDisplay() {
+                const matches = container.querySelectorAll('v-match');
+                matchesSection.innerHTML = '<h3>Matches Created:</h3>';
+                
+                if (matches.length === 0) {
+                    matchesSection.innerHTML += '<p>No matches yet</p>';
+                    return;
+                }
+                
+                const list = document.createElement('ul');
+                for (const match of matches) {
+                    const vMatch = match;
+                    const li = document.createElement('li');
+                    li.textContent = `v-match with target: ${vMatch.target?.id || 'unknown'}`;
+                    li.style.margin = '5px 0';
+                    list.appendChild(li);
+                }
+                matchesSection.appendChild(list);
+            }
+            
+            // Update display initially and periodically
+            updateMatchesDisplay();
+            setInterval(updateMatchesDisplay, 1000);
+            
+            // Demonstrate nested structure
+            const nestedSection = document.createElement('div');
+            nestedSection.innerHTML = '<h3>Nested Example:</h3>';
+            nestedSection.style.marginTop = '20px';
+            nestedSection.style.padding = '10px';
+            nestedSection.style.border = '1px solid #ccc';
+            container.appendChild(nestedSection);
+            
+            const innerContainer = document.createElement('div');
+            innerContainer.id = 'inner-container';
+            innerContainer.style.padding = '10px';
+            innerContainer.style.border = '1px dashed #666';
+            nestedSection.appendChild(innerContainer);
+            
+            // Nested v-selector
+            const nestedVSelector = document.createElement('v-selector');
+            nestedVSelector.setAttribute('selector', '.nested-item');
+            nestedVSelector.setAttribute('search-from', 'node');
+            innerContainer.appendChild(nestedVSelector);
+            
+            // Add nested item
+            const nestedItem = document.createElement('div');
+            nestedItem.className = 'nested-item';
+            nestedItem.id = 'nested-item-1';
+            nestedItem.textContent = 'Nested Item (matched by inner v-selector)';
+            nestedItem.style.padding = '5px';
+            nestedItem.style.margin = '5px';
+            nestedItem.style.backgroundColor = '#ffe0e0';
+            innerContainer.appendChild(nestedItem);
+            
+            console.log('Example setup complete. Check the page for matches.');
+        }
+        
+        // Run example when page loads
+        document.addEventListener('DOMContentLoaded', runExample);
+    </script>
+    <style>
+        .item, .nested-item {
+            transition: background-color 0.3s;
+        }
+        button {
+            padding: 5px 10px;
+            margin: 2px;
+            cursor: pointer;
+        }
+        v-match {
+            display: block;
+            padding: 3px;
+            margin: 2px;
+            background-color: #ffffe0;
+            border: 1px solid #ccc;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>V-Matcherizer-Listener Example</h1>
+    <p>This example demonstrates:</p>
+    <ul>
+        <li><code>v-selector</code> watching for <code>.item</code> elements</li>
+        <li><code>v-matcherizer-listener</code> listening to match events</li>
+        <li><code>v-match</code> elements created on parent when matches occur</li>
+        <li>Automatic cleanup when matched elements are removed</li>
+        <li>Nested selector example with different search scope</li>
+    </ul>
+    <p>Check the browser console for additional output.</p>
+</body>
+</html>
